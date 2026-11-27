@@ -31,11 +31,26 @@ PAGE = """<!doctype html>
 <style>
 :root { --bg:#241A38; --amber:#E8A33D; --text:#F2D29B; --dim:#8a7a9e; }
 html,body { background:var(--bg); color:var(--text); font:16px/1.4 system-ui,sans-serif; margin:0; padding:0; }
-body { max-width:560px; margin:0 auto; padding:20px; }
-h1 { font-size:1.5rem; margin:0 0 4px; display:flex; align-items:center; gap:10px; }
-h1 img.rune-img { width:34px; height:34px; }
-h1 .rune { color:var(--amber); font-size:1.6rem; }
+body { max-width:1080px; margin:0 auto; padding:24px; }
+h1 { font-size:1.6rem; margin:0 0 4px; display:flex; align-items:center; gap:12px; }
+h1 img.rune-img { width:68px; height:68px; }
+h1 .rune { color:var(--amber); font-size:1.7rem; }
 .sub { color:var(--dim); font-size:.85rem; margin-bottom:24px; }
+.layout { display:flex; gap:24px; align-items:flex-start; }
+.mixers { flex:1.6; display:flex; flex-direction:column; align-items:center; }
+.mixers > .master, .mixers > .stream, .mixers > .empty { width:100%; max-width:480px; }
+.cheats { flex:1; background:#2e2247; border-radius:14px; padding:18px 20px;
+          border:1px solid #3d2f58; font-size:.9rem; min-width:300px; }
+.cheats h2 { font-size:1rem; margin:0 0 12px; color:var(--amber); }
+.cheats table { width:100%; border-collapse:collapse; }
+.cheats td { padding:5px 4px; border-bottom:1px solid #3a2c55; vertical-align:top; }
+.cheats td.p { color:var(--amber); font-weight:600; white-space:nowrap; padding-right:14px; }
+.cheats .note { color:var(--dim); font-size:.8rem; margin-top:12px; }
+@media (max-width:800px){ .layout { flex-direction:column; } .cheats { width:100%; } }
+.preset { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; justify-content:center; }
+.preset button { background:#241A38; border:1px solid #4a3a66; color:var(--dim);
+        border-radius:7px; padding:2px 8px; cursor:pointer; font-size:.75rem; }
+.preset button:hover { color:var(--amber); border-color:var(--amber); }
 .master { background:#2e2247; border-radius:14px; padding:18px; margin-bottom:20px;
           border:1px solid #3d2f58; }
 .master .name { font-weight:600; margin-bottom:10px; display:flex; justify-content:space-between;}
@@ -51,9 +66,21 @@ input[type=range] { width:100%; accent-color: var(--amber); height:28px; }
 .empty { color:var(--dim); text-align:center; padding:30px 0; font-style:italic; }
 .err { color:#e06c75; text-align:center; padding:20px 0; }
 </style></head><body>
-<h1><img class="rune-img" src="/rune.png" alt="ᛉ"> Kamerton</h1>
+<h1><img class="rune-img" src="/rune.png" alt="ᛉ"> Камертон</h1>
 <div class="sub">сетевой звуковой движок</div>
-<div id="root"><div class="empty">загрузка&hellip;</div></div>
+<div class="layout">
+<div class="mixers" id="root"><div class="empty">загрузка&hellip;</div></div>
+<div class="cheats">
+  <h2>Порты</h2>
+  <table>
+    <tr><td class="p">4713</td><td>PulseAudio TCP — сетевой звук для клиентов</td></tr>
+    <tr><td class="p">8721</td><td>notify-sound — бипы: <code>POST /play</code> (?duck=75)</td></tr>
+    <tr><td class="p">8722</td><td>этот микшер + JSON API (/api/state, /api/master)</td></tr>
+  </table>
+  <div class="note">MPD и клиенты: <code>PULSE_SERVER=tcp:хост:4713</code>.<br>
+  Громкости потоков помнит PulseAudio. Нет клиента — нет слайдера.</div>
+</div>
+</div>
 <script>
 let muted = {};
 async function refresh() {
@@ -69,10 +96,13 @@ async function refresh() {
 }
 function render(s) {
   const root = document.getElementById('root');
+  const presets = [0,10,20,30,40,50,60,70,80,90,100];
   let h = `<div class="master"><div class="name"><span>Колонка (master)</span>
     <span class="val" id="mv">${s.master_volume}%</span></div>
     <input type="range" min="0" max="130" value="${s.master_volume}"
       oninput="setMaster(this.value)" data-last="${s.master_volume}">
+    <div class="preset">${presets.map(p =>
+      `<button onclick="setMaster(${p}); this.closest('.master').querySelector('input').value=${p}">${p}</button>`).join('')}</div>
     <div style="text-align:right;margin-top:6px">
       <button class="mute ${s.master_muted?'on':''}" onclick="toggleMute('master', this)">
         ${s.master_muted?'включить':'выключить'}</button></div></div>`;
@@ -84,6 +114,8 @@ function render(s) {
       <span>${esc(st.name)}</span><span class="val">${st.volume}%</span></div>
       <input type="range" min="0" max="100" value="${st.volume}"
         oninput="setStream(${st.id}, this.value)">
+      <div class="preset">${presets.map(p =>
+        `<button onclick="setStream(${st.id}, ${p}); this.closest('.stream').querySelector('input').value=${p}">${p}</button>`).join('')}</div>
       <div style="text-align:right;margin-top:4px">
         <button class="mute ${st.mute?'on':''}" onclick="toggleMute(${st.id}, this)">
           ${st.mute?'включить':'выключить'}</button></div></div>`;
