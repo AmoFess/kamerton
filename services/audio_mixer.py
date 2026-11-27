@@ -16,6 +16,14 @@ PORT = 8722
 ENV = dict(os.environ, XDG_RUNTIME_DIR="/tmp/pulse-runtime")
 _lock = threading.Lock()
 
+# Логотип: руна Альгиз (SVG path — рисуется векторно, без бинарника)
+RUNE_SVG = ('<svg class="rune" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">'
+            '<path d="M12 2 L12 22 M12 2 L20 9 M12 2 L4 9" stroke="var(--amber)" '
+            'stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+# PNG-версия (services/rune.png) отдаётся по /rune.png
+RUNE_PNG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rune.png")
+
 PAGE = """<!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +33,7 @@ PAGE = """<!doctype html>
 html,body { background:var(--bg); color:var(--text); font:16px/1.4 system-ui,sans-serif; margin:0; padding:0; }
 body { max-width:560px; margin:0 auto; padding:20px; }
 h1 { font-size:1.5rem; margin:0 0 4px; display:flex; align-items:center; gap:10px; }
+h1 img.rune-img { width:34px; height:34px; }
 h1 .rune { color:var(--amber); font-size:1.6rem; }
 .sub { color:var(--dim); font-size:.85rem; margin-bottom:24px; }
 .master { background:#2e2247; border-radius:14px; padding:18px; margin-bottom:20px;
@@ -42,7 +51,7 @@ input[type=range] { width:100%; accent-color: var(--amber); height:28px; }
 .empty { color:var(--dim); text-align:center; padding:30px 0; font-style:italic; }
 .err { color:#e06c75; text-align:center; padding:20px 0; }
 </style></head><body>
-<h1><span class="rune">&#x16C1;</span> Kamerton</h1>
+<h1><img class="rune-img" src="/rune.png" alt="ᛉ"> Kamerton</h1>
 <div class="sub">сетевой звуковой движок</div>
 <div id="root"><div class="empty">загрузка&hellip;</div></div>
 <script>
@@ -164,6 +173,17 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+        elif self.path == "/rune.png":
+            try:
+                with open(RUNE_PNG, "rb") as f:
+                    body = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except OSError:
+                self.send_error(404)
         elif self.path == "/api/state":
             self._json(_state())
         elif self.path == "/api/health":
