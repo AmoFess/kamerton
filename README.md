@@ -116,6 +116,7 @@ def play_notification(sound_file, mime="audio/mpeg", duck=75):
 | services/notify_sound.py | мост уведомлений + ducking |
 | services/audio_mixer.py | веб-микшер (:8722) |
 | services/volume_guard.py | сторож громкости |
+| CLIENTS.md | **документация для разработчиков клиентов** (подключение проигрывателей, бипов, API) |
 
 ## Диагностика
 
