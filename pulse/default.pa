@@ -1,0 +1,21 @@
+#!/usr/bin/pulseaudio -nF
+# Kamerton PulseAudio: сетевой звуковой движок (daemon mode)
+
+# Никаких автоспавнов и exit-on-idle — демон живёт всегда
+.fail
+
+# Загружаем ALSA-устройство как sink (звуковушка проброшена в контейнер)
+load-module module-alsa-sink device=udev_device_name tsched=1
+# Имя зададим через udev-путь: заменяем device= в entrypoint при старте
+
+# Native protocol: unix (для внутренних сервисов) + TCP (для внешних клиентов)
+load-module module-native-protocol-unix socket=/tmp/pulse-runtime/native auth-anonymous=1
+load-module module-native-protocol-tcp port=4713 auth-anonymous=1 listen=0.0.0.0
+
+# Помнить громкости потоков между подключениями клиентов
+load-module module-stream-restore
+
+# Микс без device-портов: единый sink, клиенты не переключают устройства
+load-module module-always-sink
+
+set-default-sink kamerton_out

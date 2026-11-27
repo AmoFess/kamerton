@@ -1,0 +1,21 @@
+services:
+  kamerton:
+    build: .
+    container_name: kamerton
+    restart: unless-stopped
+    devices:
+      # USB-звуковушка (Generalplus 1b3f:2008). На другой машине
+      # поправить путь по ls /dev/snd/by-id/
+      - /dev/snd/by-id/usb-GeneralPlus_USB_Audio_Device-00:/dev/snd/by-id/usb-GeneralPlus_USB_Audio_Device-00
+      - /dev/snd/controlC1:/dev/snd/controlC1
+      - /dev/snd/pcmC1D0p:/dev/snd/pcmC1D0p
+    ports:
+      - "4713:4713"   # pulse native (MPD, клиенты)
+      - "8721:8721"   # notify-sound (бипы)
+      - "8722:8722"   # audio-mixer (веб-громкости)
+    volumes: []
+    environment:
+      - AUDIO_DEVICE=hw:1,0
+    # pulseaudio внутри должен видеть звуковое устройство
+    group_add:
+      - "29"          # audio group (в контейнере совпадает с хостовой)
