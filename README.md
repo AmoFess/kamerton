@@ -134,3 +134,9 @@ docker exec kamerton pactl list sink-inputs short
 
 Контейнер stateless: конфиги в git, громкости живут в PulseAudio.
 Переезд = clone → поправить devices → `docker compose up -d`.
+
+## Поддержать автора
+
+Если Kamerton оказался полезным — можно угостить автора кофе:
+
+➡️ [https://tbank.ru/cf/2yqASL2n1Kc](https://tbank.ru/cf/2yqASL2n1Kc)
